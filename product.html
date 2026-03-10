@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product — HU_Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-top">
+    <a href="index.html" class="logo"><span class="logo-icon">🛒</span><span>HU_Store</span></a>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search products..." class="search-input" style="border-radius:4px"/>
+      <button class="search-btn" onclick="window.location.href='index.html?search='+document.getElementById('searchInput').value">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+    <div class="nav-actions">
+      <a href="#" class="nav-btn" id="authBtn" onclick="showAuthModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <div><div class="nav-btn-top" id="greetUser">Hello, Sign in</div><div class="nav-btn-bot">Account</div></div>
+      </a>
+      <a href="cart.html" class="nav-btn cart-nav-btn">
+        <div class="cart-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <div class="nav-btn-bot">Cart</div>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container" style="padding-top: 24px">
+  <div class="breadcrumb" id="breadcrumb">
+    <a href="index.html">Home</a> › <span id="breadProduct">Product</span>
+  </div>
+
+  <div id="productLoading" class="spinner-wrap" style="min-height:400px"><div class="spinner"></div></div>
+
+  <div id="productDetail" class="product-detail" style="display:none">
+    <div class="product-gallery">
+      <div class="thumb-list" id="thumbList"></div>
+      <div class="main-image-wrap">
+        <img id="mainImage" src="" alt="" class="main-image"/>
+        <span id="productBadge" class="badge-large"></span>
+      </div>
+    </div>
+
+    <div class="product-info-panel">
+      <p class="product-brand" id="detailBrand"></p>
+      <h1 class="product-name-detail" id="detailName"></h1>
+
+      <div class="rating-row">
+        <span class="stars-large" id="detailStars"></span>
+        <span class="rating-count" id="detailRatingCount"></span>
+      </div>
+
+      <div class="price-panel">
+        <span class="price-large" id="detailPrice"></span>
+        <span class="original-price-large" id="detailOriginal"></span>
+        <span class="savings-badge" id="detailSavings"></span>
+      </div>
+
+      <p class="stock-status" id="stockStatus"></p>
+
+      <div class="qty-row">
+        <label>Qty:</label>
+        <div class="qty-control">
+          <button onclick="changeQty(-1)">−</button>
+          <span id="qtyDisplay">1</span>
+          <button onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn-primary" onclick="addToCartDetail()">🛒 Add to Cart</button>
+        <button class="btn-secondary" onclick="addToWishlistDetail()">♡ Wishlist</button>
+      </div>
+
+      <div class="delivery-info">
+        <div class="delivery-row">
+          <span>🚚</span>
+          <div><strong>FREE Delivery</strong> by Tomorrow with Prime</div>
+        </div>
+        <div class="delivery-row">
+          <span>↩</span>
+          <div><strong>Free Returns</strong> within 30 days</div>
+        </div>
+        <div class="delivery-row">
+          <span>🔒</span>
+          <div><strong>Secure Payment</strong> — 100% Protected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description + Features -->
+  <div id="productDescription" class="description-section" style="display:none">
+    <div class="desc-tabs">
+      <button class="desc-tab active" onclick="switchDesc('overview')">Overview</button>
+      <button class="desc-tab" onclick="switchDesc('features')">Features</button>
+      <button class="desc-tab" onclick="switchDesc('reviews')">Reviews</button>
+    </div>
+    <div id="overviewTab">
+      <h3>About this item</h3>
+      <p id="descText" class="desc-text"></p>
+    </div>
+    <div id="featuresTab" style="display:none">
+      <h3>Key Features</h3>
+      <ul id="featureList" class="feature-list"></ul>
+    </div>
+    <div id="reviewsTab" style="display:none">
+      <h3>Customer Reviews</h3>
+      <div id="reviewsList" class="reviews-list"></div>
+      <div id="reviewFormWrap" class="review-form-wrap">
+        <h4>Write a Review</h4>
+        <div class="star-picker" id="starPicker">
+          <span onclick="setReviewRating(1)">★</span>
+          <span onclick="setReviewRating(2)">★</span>
+          <span onclick="setReviewRating(3)">★</span>
+          <span onclick="setReviewRating(4)">★</span>
+          <span onclick="setReviewRating(5)">★</span>
+        </div>
+        <textarea id="reviewComment" placeholder="Share your experience..." rows="4"></textarea>
+        <button class="btn-primary" onclick="submitReview()">Submit Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="modal-tabs">
+      <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="signupTab" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <div id="loginForm">
+      <h2 class="modal-title">Welcome Back</h2>
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password"/></div>
+      <div id="loginError" class="form-error"></div>
+      <button class="btn-primary full" onclick="handleLogin()">Sign In</button>
+    </div>
+    <div id="signupForm" style="display:none">
+      <h2 class="modal-title">Create Account</h2>
+      <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="John Doe"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signupPassword" placeholder="Min. 6 characters"/></div>
+      <div id="signupError" class="form-error"></div>
+      <button class="btn-primary full" onclick="handleSignup()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+<script>
+  let currentProduct = null
+  let qty = 1
+  let reviewRating = 0
+  const id = new URLSearchParams(window.location.search).get('id')
+
+  function changeQty(d) {
+    qty = Math.max(1, qty + d)
+    document.getElementById('qtyDisplay').textContent = qty
+  }
+
+  function setReviewRating(r) {
+    reviewRating = r
+    const stars = document.querySelectorAll('#starPicker span')
+    stars.forEach((s, i) => s.style.color = i < r ? '#f0a500' : '#ccc')
+  }
+
+  function switchDesc(tab) {
+    document.querySelectorAll('.desc-tab').forEach(t => t.classList.remove('active'))
+    event.target.classList.add('active')
+    document.getElementById('overviewTab').style.display = tab === 'overview' ? 'block' : 'none'
+    document.getElementById('featuresTab').style.display = tab === 'features' ? 'block' : 'none'
+    document.getElementById('reviewsTab').style.display = tab === 'reviews' ? 'block' : 'none'
+  }
+
+  function renderStars(r) {
+    return Array.from({length: 5}, (_, i) =>
+      `<span style="color:${i < Math.round(r) ? '#f0a500' : '#ddd'}">★</span>`
+    ).join('')
+  }
+
+  async function loadProduct() {
+    if (!id) { window.location.href = 'index.html'; return }
+    const p = await apiFetch(`/api/products/${id}`)
+    currentProduct = p
+
+    document.title = `${p.name} — HU_Store`
+    document.getElementById('breadProduct').textContent = p.name
+    document.getElementById('productLoading').style.display = 'none'
+    document.getElementById('productDetail').style.display = 'grid'
+    document.getElementById('productDescription').style.display = 'block'
+
+    // Gallery
+    const allImgs = p.images?.length ? p.images : [p.image]
+    document.getElementById('mainImage').src = allImgs[0]
+    document.getElementById('mainImage').alt = p.name
+    const thumbList = document.getElementById('thumbList')
+    allImgs.forEach((img, i) => {
+      const t = document.createElement('img')
+      t.src = img; t.className = 'thumb' + (i === 0 ? ' active' : '')
+      t.onclick = () => {
+        document.getElementById('mainImage').src = img
+        document.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'))
+        t.classList.add('active')
+      }
+      thumbList.appendChild(t)
+    })
+
+    if (p.badge) {
+      const b = document.getElementById('productBadge')
+      b.textContent = p.badge; b.style.display = 'block'
+    }
+
+    document.getElementById('detailBrand').textContent = `Visit the ${p.brand} Store`
+    document.getElementById('detailName').textContent = p.name
+    document.getElementById('detailStars').innerHTML = renderStars(p.rating)
+    document.getElementById('detailRatingCount').textContent = `${p.rating} (${p.numReviews.toLocaleString()} reviews)`
+    document.getElementById('detailPrice').textContent = `$${p.price.toFixed(2)}`
+
+    if (p.originalPrice && p.originalPrice > p.price) {
+      const savings = Math.round((1 - p.price / p.originalPrice) * 100)
+      document.getElementById('detailOriginal').textContent = `$${p.originalPrice.toFixed(2)}`
+      document.getElementById('detailSavings').textContent = `Save ${savings}%`
+    }
+
+    document.getElementById('stockStatus').textContent = p.stock > 0
+      ? (p.stock < 10 ? `⚠️ Only ${p.stock} left in stock!` : '✅ In Stock')
+      : '❌ Out of Stock'
+    document.getElementById('stockStatus').style.color = p.stock > 0 ? (p.stock < 10 ? '#c45500' : '#007600') : '#cc0000'
+
+    document.getElementById('descText').textContent = p.description
+
+    const fl = document.getElementById('featureList')
+    ;(p.features || []).forEach(f => {
+      const li = document.createElement('li'); li.textContent = f; fl.appendChild(li)
+    })
+
+    const rl = document.getElementById('reviewsList')
+    if (p.reviews?.length) {
+      p.reviews.forEach(r => {
+        rl.innerHTML += `
+          <div class="review-item">
+            <div class="review-header">
+              <strong>${r.name}</strong>
+              <span>${renderStars(r.rating)}</span>
+            </div>
+            <p>${r.comment}</p>
+          </div>`
+      })
+    } else {
+      rl.innerHTML = '<p style="color:#888">No reviews yet. Be the first!</p>'
+    }
+  }
+
+  function addToCartDetail() {
+    if (!currentProduct) return
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]')
+    const existing = cart.find(i => i.id === currentProduct._id)
+    if (existing) existing.qty = (existing.qty || 1) + qty
+    else cart.push({ id: currentProduct._id, name: currentProduct.name, price: currentProduct.price, image: currentProduct.image, qty })
+    localStorage.setItem('cart', JSON.stringify(cart))
+    updateCartCount()
+    showToast(`🛒 ${currentProduct.name} added to cart!`)
+  }
+
+  function addToWishlistDetail() {
+    if (!currentProduct) return
+    const w = JSON.parse(localStorage.getItem('wishlist') || '[]')
+    if (!w.find(i => i.id === currentProduct._id)) {
+      w.push({ id: currentProduct._id, name: currentProduct.name, price: currentProduct.price, image: currentProduct.image })
+      localStorage.setItem('wishlist', JSON.stringify(w))
+      showToast(`♡ Added to wishlist!`)
+    } else {
+      showToast('Already in your wishlist')
+    }
+  }
+
+  async function submitReview() {
+    const token = localStorage.getItem('token')
+    if (!token) { showAuthModal(); return }
+    if (!reviewRating) { showToast('Please select a rating'); return }
+    const comment = document.getElementById('reviewComment').value
+    const res = await fetch(`/api/products/${id}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ rating: reviewRating, comment })
+    })
+    const data = await res.json()
+    if (res.ok) { showToast('Review submitted!'); setTimeout(() => location.reload(), 1000) }
+    else showToast(data.message || 'Review failed')
+  }
+
+  loadProduct()
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wishlist — HU_Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-top">
+    <a href="index.html" class="logo"><span class="logo-icon">🛒</span><span>HU_Store</span></a>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-btn cart-nav-btn">
+        <div class="cart-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <div class="nav-btn-bot">Cart</div>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container" style="padding-top:24px">
+  <h1 class="page-title">♡ My Wishlist</h1>
+  <div id="wishlistGrid" class="products-grid"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+<script>
+  function renderWishlist() {
+    const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]')
+    updateCartCount()
+    const container = document.getElementById('wishlistGrid')
+
+    if (!wishlist.length) {
+      container.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-icon">♡</div>
+          <h2>Your wishlist is empty</h2>
+          <p>Save items you love to your wishlist.</p>
+          <a href="index.html" class="btn-primary">Discover Products</a>
+        </div>`
+      return
+    }
+
+    wishlist.forEach((item, i) => {
+      container.innerHTML += `
+        <div class="product-card">
+          <div class="product-img-wrap">
+            <img src="${item.image}" alt="${item.name}" class="product-img" onerror="this.src='https://via.placeholder.com/300x250'"/>
+          </div>
+          <div class="product-card-body">
+            <h3 class="product-card-name">
+              <a href="product.html?id=${item.id}">${item.name}</a>
+            </h3>
+            <div class="product-card-price">$${item.price.toFixed(2)}</div>
+            <div class="product-card-actions">
+              <button class="btn-primary" onclick="moveToCart(${i})">🛒 Add to Cart</button>
+              <button class="btn-icon" onclick="removeWishlistItem(${i})" title="Remove">✕</button>
+            </div>
+          </div>
+        </div>`
+    })
+  }
+
+  function removeWishlistItem(i) {
+    const w = JSON.parse(localStorage.getItem('wishlist') || '[]')
+    w.splice(i, 1)
+    localStorage.setItem('wishlist', JSON.stringify(w))
+    renderWishlist()
+    showToast('Removed from wishlist')
+  }
+
+  function moveToCart(i) {
+    const w = JSON.parse(localStorage.getItem('wishlist') || '[]')
+    const item = w[i]
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]')
+    if (!cart.find(x => x.id === item.id)) cart.push({...item, qty: 1})
+    localStorage.setItem('cart', JSON.stringify(cart))
+    w.splice(i, 1)
+    localStorage.setItem('wishlist', JSON.stringify(w))
+    updateCartCount()
+    renderWishlist()
+    showToast('Moved to cart 🛒')
+  }
+
+  renderWishlist()
+</script>
+</body>
+</html>
