@@ -1,4 +1,4 @@
-# 🛒 ShopZen — Full-Stack Ecommerce App
+# 🛒 HU-store — Full-Stack Ecommerce App
 
 Amazon-style ecommerce website built with **Node.js + Express + MongoDB + Vanilla JS**
 
